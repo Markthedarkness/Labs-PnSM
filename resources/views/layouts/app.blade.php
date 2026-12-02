@@ -377,7 +377,9 @@
         <a href="{{ route('site.contact') }}">Контакти</a>
         <a href="{{ route('country.index') }}">Країни</a>
         <a href="{{ route('patient.index') }}">Пацієнти</a>
-        <a href="{{ route('stats.pages') }}">Статистика</a>
+        @can('viewStats')
+            <a href="{{ route('stats.pages') }}">Статистика</a>
+        @endcan
         <a href="{{ route('blog.index') }}">Блог</a>
 
         @auth

@@ -8,9 +8,11 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Models\Filter;
 use App\Queries\BlogFilter;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class BlogController extends Controller
 {
+    use AuthorizesRequests;
     public function index(Request $request)
     {
         $request->validate([
@@ -91,14 +93,14 @@ class BlogController extends Controller
 
     public function edit(Blog $blog)
     {
+        $this->authorize('update', $blog);
+
         $blog->load('filters');
 
         return view('blog.edit', [
             'blog' => $blog,
-            'categories' => Category::orderBy('category_name')
-                ->pluck('category_name', 'category_id'),
-            'filters' => Filter::orderBy('filter_name')
-                ->pluck('filter_name', 'filter_id'),
+            'categories' => Category::orderBy('category_name')->pluck('category_name', 'category_id'),
+            'filters' => Filter::orderBy('filter_name')->pluck('filter_name', 'filter_id'),
             'selected' => $blog->filters->pluck('filter_id')->all(),
         ]);
     }
@@ -127,6 +129,8 @@ class BlogController extends Controller
     }
     public function update(BlogRequest $request, Blog $blog)
     {
+        $this->authorize('update', $blog);
+
         $data = $request->validated();
 
         $blog->update(\Illuminate\Support\Arr::except($data, ['filters']));
@@ -137,6 +141,8 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog)
     {
+        $this->authorize('delete', $blog);
+
         $blog->delete();
 
         return redirect()->route('blog.admin');

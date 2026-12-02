@@ -89,7 +89,16 @@ Route::middleware('auth')->group(function () {
     Route::resource('filters', FilterController::class)->except(['show']);
 
     // Статистика
-    Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
-    Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
-    Route::get('/stats/methods', [StatsController::class, 'methods'])->name('stats.methods');
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
+        Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
+        Route::get('/stats/methods', [StatsController::class, 'methods'])->name('stats.methods');
+
+
+        // Керування користувачами (тільки адмін)
+        Route::middleware('role:admin')->group(function () {
+            Route::get('/admin/users', [\App\Http\Controllers\Admin\UserRoleController::class, 'index'])->name('admin.users.index');
+            Route::put('/admin/users/{user}/roles', [\App\Http\Controllers\Admin\UserRoleController::class, 'update'])->name('admin.users.update');
+        });
+    });
 });
